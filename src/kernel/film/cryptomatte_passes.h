@@ -90,7 +90,15 @@ ccl_device_inline void film_cryptomatte_post(KernelGlobals kg,
   const uint64_t render_buffer_offset = (uint64_t)pixel_index * pass_stride;
   ccl_global float *cryptomatte_buffer = render_buffer + render_buffer_offset +
                                          kernel_data.film.pass_cryptomatte;
-  film_sort_cryptomatte_slots(cryptomatte_buffer, 2 * kernel_data.film.cryptomatte_depth);
+  /* The layers (object, material, asset, custom) follow each other, each
+   * depth RGBA passes = 2 * depth slots long; sort every one of them. */
+  const int passes = kernel_data.film.cryptomatte_passes;
+  const int num_layers = ((passes & CRYPT_OBJECT) ? 1 : 0) + ((passes & CRYPT_MATERIAL) ? 1 : 0) +
+                         ((passes & CRYPT_ASSET) ? 1 : 0) + ((passes & CRYPT_CUSTOM) ? 1 : 0);
+  const int num_slots = 2 * kernel_data.film.cryptomatte_depth;
+  for (int layer = 0; layer < num_layers; ++layer) {
+    film_sort_cryptomatte_slots(cryptomatte_buffer + layer * num_slots * 2, num_slots);
+  }
 }
 
 CCL_NAMESPACE_END

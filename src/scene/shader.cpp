@@ -915,6 +915,9 @@ string ShaderManager::get_cryptomatte_materials(Scene *scene)
         shader->name.c_str(), shader->name.length(), 0);
     manifest += string_printf("\"%s\":\"%08x\",", shader->name.c_str(), cryptomatte_id);
   }
+  if (manifest.size() == 1) {
+    return "{}";
+  }
   manifest[manifest.size() - 1] = '}';
   return manifest;
 }

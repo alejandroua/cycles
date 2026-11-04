@@ -46,6 +46,8 @@ class Object : public Node {
   NODE_SOCKET_API(float3, color)
   NODE_SOCKET_API(float, alpha)
   NODE_SOCKET_API(ustring, asset_name)
+  /* Natron: the name hashed into the CRYPT_CUSTOM layer. */
+  NODE_SOCKET_API(ustring, cryptomatte_custom_name)
   vector<ParamValue> attributes;
   NODE_SOCKET_API(uint, visibility)
   NODE_SOCKET_API_ARRAY(array<Transform>, motion)
@@ -181,6 +183,7 @@ class ObjectManager {
 
   string get_cryptomatte_objects(Scene *scene);
   string get_cryptomatte_assets(Scene *scene);
+  string get_cryptomatte_custom(Scene *scene);
 
  protected:
   void device_update_object_transform(UpdateObjectTransformState *state,

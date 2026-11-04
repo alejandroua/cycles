@@ -86,6 +86,7 @@ NODE_DEFINE(Object)
   SOCKET_FLOAT(shadow_terminator_shading_offset, "Shadow Terminator Shading Offset", 0.0f);
   SOCKET_FLOAT(shadow_terminator_geometry_offset, "Shadow Terminator Geometry Offset", 0.1f);
   SOCKET_STRING(asset_name, "Asset Name", ustring());
+  SOCKET_STRING(cryptomatte_custom_name, "Cryptomatte Custom Name", ustring());
 
   SOCKET_BOOLEAN(is_shadow_catcher, "Shadow Catcher", false);
 
@@ -601,12 +602,15 @@ void ObjectManager::device_update_object_transform(UpdateObjectTransformState *s
   kobject.numverts = object_num_motion_verts(geom);
   kobject.attribute_map_offset = 0;
 
-  if (ob->asset_name_is_modified() || update_all) {
+  if (ob->asset_name_is_modified() || ob->cryptomatte_custom_name_is_modified() || update_all) {
     const uint32_t hash_name = util_murmur_hash3(ob->name.c_str(), ob->name.length(), 0);
     const uint32_t hash_asset = util_murmur_hash3(
         ob->asset_name.c_str(), ob->asset_name.length(), 0);
+    const uint32_t hash_custom = util_murmur_hash3(
+        ob->cryptomatte_custom_name.c_str(), ob->cryptomatte_custom_name.length(), 0);
     kobject.cryptomatte_object = util_hash_to_float(hash_name);
     kobject.cryptomatte_asset = util_hash_to_float(hash_asset);
+    kobject.cryptomatte_custom = util_hash_to_float(hash_custom);
   }
 
   kobject.shadow_terminator_shading_offset = 1.0f /
@@ -1122,6 +1126,9 @@ string ObjectManager::get_cryptomatte_objects(Scene *scene)
     const uint32_t hash_name = util_murmur_hash3(object->name.c_str(), object->name.length(), 0);
     manifest += string_printf("\"%s\":\"%08x\",", object->name.c_str(), hash_name);
   }
+  if (manifest.size() == 1) {
+    return "{}";
+  }
   manifest[manifest.size() - 1] = '}';
   return manifest;
 }
@@ -1138,6 +1145,29 @@ string ObjectManager::get_cryptomatte_assets(Scene *scene)
     const uint32_t hash_asset = util_murmur_hash3(
         ob->asset_name.c_str(), ob->asset_name.length(), 0);
     manifest += string_printf("\"%s\":\"%08x\",", ob->asset_name.c_str(), hash_asset);
+  }
+  if (manifest.size() == 1) {
+    return "{}";
+  }
+  manifest[manifest.size() - 1] = '}';
+  return manifest;
+}
+
+string ObjectManager::get_cryptomatte_custom(Scene *scene)
+{
+  string manifest = "{";
+  unordered_set<ustring> names;
+  for (Object *ob : scene->objects) {
+    if (ob->cryptomatte_custom_name.empty() || names.count(ob->cryptomatte_custom_name)) {
+      continue;
+    }
+    names.insert(ob->cryptomatte_custom_name);
+    const uint32_t hash = util_murmur_hash3(
+        ob->cryptomatte_custom_name.c_str(), ob->cryptomatte_custom_name.length(), 0);
+    manifest += string_printf("\"%s\":\"%08x\",", ob->cryptomatte_custom_name.c_str(), hash);
+  }
+  if (manifest.size() == 1) {
+    return "{}";
   }
   manifest[manifest.size() - 1] = '}';
   return manifest;

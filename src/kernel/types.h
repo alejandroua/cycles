@@ -591,6 +591,8 @@ enum CryptomatteType {
   CRYPT_MATERIAL = (1 << 1),
   CRYPT_ASSET = (1 << 2),
   CRYPT_ACCURATE = (1 << 3),
+  /* Natron: a fourth, user-named layer (Object::cryptomatte_custom_name). */
+  CRYPT_CUSTOM = (1 << 4),
 };
 
 struct BsdfEval {
@@ -1569,6 +1571,8 @@ struct KernelObject {
 
   float cryptomatte_object;
   float cryptomatte_asset;
+  float cryptomatte_custom;
+  float pad_cryptomatte[3];
 
   float shadow_terminator_shading_offset;
   float shadow_terminator_geometry_offset;

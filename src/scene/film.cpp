@@ -115,6 +115,7 @@ NODE_DEFINE(Film)
   cryptomatte_passes_enum.insert("material", CRYPT_MATERIAL);
   cryptomatte_passes_enum.insert("asset", CRYPT_ASSET);
   cryptomatte_passes_enum.insert("accurate", CRYPT_ACCURATE);
+  cryptomatte_passes_enum.insert("custom", CRYPT_CUSTOM);
   SOCKET_ENUM(cryptomatte_passes, "Cryptomatte Passes", cryptomatte_passes_enum, CRYPT_NONE);
 
   SOCKET_INT(cryptomatte_depth, "Cryptomatte Depth", 0);

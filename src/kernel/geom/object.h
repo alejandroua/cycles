@@ -390,6 +390,15 @@ ccl_device_inline float object_cryptomatte_asset_id(KernelGlobals kg, const int 
   return kernel_data_fetch(objects, object).cryptomatte_asset;
 }
 
+ccl_device_inline float object_cryptomatte_custom_id(KernelGlobals kg, const int object)
+{
+  if (object == OBJECT_NONE) {
+    return 0;
+  }
+
+  return kernel_data_fetch(objects, object).cryptomatte_custom;
+}
+
 /* Particle data from which object was instanced */
 
 ccl_device_inline uint particle_index(KernelGlobals kg, const int particle)
