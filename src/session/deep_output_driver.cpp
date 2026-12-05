@@ -2,6 +2,9 @@
  *
  * SPDX-License-Identifier: Apache-2.0 */
 
+#include <cstdio>
+#include <cstdlib>
+
 #include "session/deep_output_driver.h"
 
 #include "device/device.h"
@@ -371,10 +374,19 @@ void DeepOutputDriver::sync_device_buffers(const vector<SliceParams> &slices)
   const int max_samples = max(max_samples_per_pixel_, 1);
   vector<DeviceEstimate> estimates;
   if (!build_device_estimates(slices, max_samples, estimates)) {
+    if (std::getenv("NATRON_DEEP_DEBUG")) {
+      std::fprintf(stderr, "[DEEPD] build_device_estimates FAILED\n");
+    }
     return;
   }
   if (!check_device_memory(estimates)) {
+    if (std::getenv("NATRON_DEEP_DEBUG")) {
+      std::fprintf(stderr, "[DEEPD] check_device_memory FAILED\n");
+    }
     return;
+  }
+  if (std::getenv("NATRON_DEEP_DEBUG")) {
+    std::fprintf(stderr, "[DEEPD] init buffers slices=%zu max=%d\n", slices.size(), max_samples);
   }
 
   vector<DeepBufferSnapshot> snapshots = snapshot_device_buffers();
@@ -402,6 +414,16 @@ void DeepOutputDriver::update_device_kernel_data(const KernelData &base_data)
     data.film.deep_max_samples = max_samples_per_pixel_;
     data.film.deep_samples_ptr = slice.buffers->get_sample_data_device_ptr();
     data.film.deep_sample_counts_ptr = slice.buffers->get_sample_counts_device_ptr();
+
+    if (std::getenv("NATRON_DEEP_DEBUG")) {
+      std::fprintf(stderr,
+                   "[DEEPD] slice %dx%d samples_ptr=%llx counts_ptr=%llx max=%d\n",
+                   slice.width, slice.height,
+                   (unsigned long long)data.film.deep_samples_ptr,
+                   (unsigned long long)data.film.deep_sample_counts_ptr,
+                   max_samples_per_pixel_);
+      std::fflush(stderr);
+    }
 
     slice.device->const_copy_to("data", &data, sizeof(data));
   }

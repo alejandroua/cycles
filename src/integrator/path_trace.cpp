@@ -2,6 +2,9 @@
  *
  * SPDX-License-Identifier: Apache-2.0 */
 
+#include <cstdio>
+#include <cstdlib>
+
 #include "integrator/path_trace.h"
 
 #include "device/cpu/device.h"
@@ -206,6 +209,16 @@ void PathTrace::render_pipeline(RenderWork render_work)
   /* Prepare all per-thread guiding structures before we start with the next rendering
    * iteration/progression. */
   const bool use_guiding = device_scene_->data.integrator.use_guiding;
+  if (std::getenv("NATRON_GUIDING_DEBUG")) {
+    std::fprintf(stderr, "[GUIDE] use_guiding=%d (guiding lib %s)\n", (int)use_guiding,
+#ifdef WITH_PATH_GUIDING
+                 "compiled in"
+#else
+                 "NOT compiled"
+#endif
+    );
+    std::fflush(stderr);
+  }
   if (use_guiding) {
     guiding_prepare_structures();
   }
@@ -838,6 +851,15 @@ void PathTrace::rebalance(const RenderWork &render_work)
 
 void PathTrace::sync_deep_output_buffers()
 {
+  if (std::getenv("NATRON_DEEP_DEBUG")) {
+    std::fprintf(stderr,
+                 "[DEEPC] sync driver=%p enabled=%d use_deep=%d works=%zu\n",
+                 (void *)deep_output_driver_.get(),
+                 (deep_output_driver_ && deep_output_driver_->is_enabled()) ? 1 : 0,
+                 (int)device_scene_->data.film.use_deep_output,
+                 (size_t)path_trace_works_.size());
+    std::fflush(stderr);
+  }
   if (!deep_output_driver_ || !deep_output_driver_->is_enabled()) {
     return;
   }
