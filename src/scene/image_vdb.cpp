@@ -91,7 +91,7 @@ bool VDBImageLoader::load_metadata(const ImageDeviceFeatures &features, ImageMet
     return false;
   }
 
-  metadata.byte_size = nanogrid.size();
+  metadata.byte_size = nanogrid.bufferSize();
 
   /* Set transform from object space to voxel index. */
   openvdb::math::Mat4f grid_matrix = grid->transform().baseMap()->getAffineMap()->getMat4();
@@ -126,7 +126,7 @@ bool VDBImageLoader::load_pixels(const ImageMetaData &metadata,
     return true;
   }
   if (nanogrid) {
-    memcpy(pixels, nanogrid.data(), nanogrid.size());
+    memcpy(pixels, nanogrid.data(), nanogrid.bufferSize());
     return true;
   }
 #else
